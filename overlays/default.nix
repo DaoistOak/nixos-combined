@@ -20,10 +20,22 @@
     # runtime container.
     gamemode = prev.gamemode.overrideAttrs (old: {
       postFixup = (old.postFixup or "") + ''
+        # libgamemodeauto.so dlopens "libgamemode.so" by soname; give it $ORIGIN
+        # so the sibling (same output) resolves inside containers (pressure-vessel)
+        # where LD_LIBRARY_PATH is curated.
         for gm in "$lib"/lib/libgamemodeauto.so*; do
           [ -f "$gm" ] || continue
           [ -L "$gm" ] && continue
           patchelf --set-rpath "\$ORIGIN:$(patchelf --print-rpath "$gm")" "$gm"
+        done
+        # libgamemode.so depends on libsystemd, which the build does not put in
+        # its RUNPATH (it relies on NIX_LD_LIBRARY_PATH on the host). Inside the
+        # pressure-vessel container that env var is reset, so add the absolute
+        # store path to RUNPATH (honoured per-object by ld.so).
+        for gm in "$lib"/lib/libgamemode.so*; do
+          [ -f "$gm" ] || continue
+          [ -L "$gm" ] && continue
+          patchelf --set-rpath "$(patchelf --print-rpath "$gm"):${final.systemd}/lib" "$gm"
         done
       '';
     });
