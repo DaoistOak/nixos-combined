@@ -49,12 +49,14 @@
           speex
           libgudev
           libvdpau
+          gamemode
         ]
         ++ (with pkgs.pkgsi686Linux; [
           libtheora
           speex
           libgudev
           libvdpau
+          gamemode
         ]);
     };
 

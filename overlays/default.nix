@@ -12,6 +12,22 @@
   # You can change versions, add patches, set compilation flags, anything really.
   # https://nixos.wiki/wiki/Overlays
   modifications = final: prev: {
+    # gamemode: libgamemodeauto.so dlopens "libgamemode.so" by soname, but its
+    # rpath only contains glibc, so on NixOS (no global ld.so.cache) the load
+    # fails with "gamemodeauto: dlopen failed - libgamemode.so: cannot open
+    # shared object file". Add $ORIGIN so the sibling libgamemode.so (shipped
+    # in the same output) resolves regardless of LD_LIBRARY_PATH / the Steam
+    # runtime container.
+    gamemode = prev.gamemode.overrideAttrs (old: {
+      postFixup = (old.postFixup or "") + ''
+        for gm in "$lib"/lib/libgamemodeauto.so*; do
+          [ -f "$gm" ] || continue
+          [ -L "$gm" ] && continue
+          patchelf --set-rpath "\$ORIGIN:$(patchelf --print-rpath "$gm")" "$gm"
+        done
+      '';
+    });
+
     # lazyvim-nix resolves LazyVim's plugin specs with
     # `pkgs.vimPlugins.${name} or null` (nix/lib/plugin-resolution.nix), but
     # nixpkgs replaced this removed plugin with a `throw` alias
