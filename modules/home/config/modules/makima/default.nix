@@ -125,4 +125,44 @@ in
       value.text = gamingConfig;
     }))
   ];
+
+  # Belt-and-suspenders: makima's window-class switching only fires when a game
+  # window becomes the Hyprland focus, but fullscreen Proton/Wine games often
+  # never register as a Hyprland toplevel, so the desktop (remapping) config
+  # stays active. Watch for game processes on the host and stop/start makima
+  # accordingly, independent of GameMode registration (which is unreliable inside
+  # the pressure-vessel container).
+  systemd.user.services.makima-game-watcher = lib.mkIf enable {
+    Unit = {
+      Description = "Stop makima while a game is running";
+      After = [ "graphical-session.target" "makima.service" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = pkgs.writeShellScript "makima-game-watcher" ''
+        set -u
+        export PATH="/run/current-system/sw/bin:/run/wrappers/bin:${pkgs.coreutils}/bin:${pkgs.bash}/bin:$PATH"
+        while true; do
+          if ${pkgs.procps}/bin/pgrep -f pressure-vessel >/dev/null 2>&1 \
+             || ${pkgs.procps}/bin/pgrep -x gamescope >/dev/null 2>&1 \
+             || ${pkgs.procps}/bin/pgrep -f 'steam_app_' >/dev/null 2>&1; then
+            if ${pkgs.systemd}/bin/systemctl --user is-active --quiet makima.service; then
+              ${pkgs.systemd}/bin/systemctl --user stop makima.service || true
+            fi
+          else
+            if ! ${pkgs.systemd}/bin/systemctl --user is-active --quiet makima.service; then
+              ${pkgs.systemd}/bin/systemctl --user start makima.service || true
+            fi
+          fi
+          sleep 2
+        done
+      '';
+      Restart = "on-failure";
+      RestartSec = "5s";
+    };
+    Install = {
+      WantedBy = [ "default.target" ];
+    };
+  };
 }

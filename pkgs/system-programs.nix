@@ -18,10 +18,8 @@
           desiredgov = "performance";
           inhibit_screensaver = 1;
         };
-        custom = {
-          start = "/home/zeph/.config/hypr/scripts/performance-mode.sh start";
-          end = "/home/zeph/.config/hypr/scripts/performance-mode.sh end";
-        };
+        # Auto hooks removed: performance mode is toggled manually via the
+        # Hyprland `G` keybind (gamemode-toggle.sh -> performance-mode.sh).
       };
     };
     hyprland = {

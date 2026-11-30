@@ -19,19 +19,23 @@
     # in the same output) resolves regardless of LD_LIBRARY_PATH / the Steam
     # runtime container.
     gamemode = prev.gamemode.overrideAttrs (old: {
+      # Patch the client library to dlopen libgamemode by ABSOLUTE path. The
+      # default relative dlopen("libgamemode.so.0") fails inside the
+      # pressure-vessel container because the container's ld.so does not honour
+      # RUNPATH of an LD_PRELOADed object for dlopen lookups. Using the absolute
+      # nix store path (mounted into the container) makes the load unconditional.
+      postPatch = (old.postPatch or "") + ''
+        substituteInPlace lib/gamemode_client.h \
+          --replace-fail '"libgamemode.so.0"' '"'"$lib"'/lib/libgamemode.so.0"' \
+          --replace-fail '"libgamemode.so"' '"'"$lib"'/lib/libgamemode.so"'
+      '';
+
       postFixup = (old.postFixup or "") + ''
-        # libgamemodeauto.so dlopens "libgamemode.so" by soname; give it $ORIGIN
-        # so the sibling (same output) resolves inside containers (pressure-vessel)
-        # where LD_LIBRARY_PATH is curated.
         for gm in "$lib"/lib/libgamemodeauto.so*; do
           [ -f "$gm" ] || continue
           [ -L "$gm" ] && continue
           patchelf --set-rpath "\$ORIGIN:$(patchelf --print-rpath "$gm")" "$gm"
         done
-        # libgamemode.so depends on libsystemd, which the build does not put in
-        # its RUNPATH (it relies on NIX_LD_LIBRARY_PATH on the host). Inside the
-        # pressure-vessel container that env var is reset, so add the absolute
-        # store path to RUNPATH (honoured per-object by ld.so).
         for gm in "$lib"/lib/libgamemode.so*; do
           [ -f "$gm" ] || continue
           [ -L "$gm" ] && continue
