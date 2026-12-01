@@ -41,4 +41,5 @@ with pkgs;
     text = builtins.readFile ../scripts/phone-idle-inhibitor;
   })
   hyprland-guiutils
+  rPackages.metropolis
 ]
