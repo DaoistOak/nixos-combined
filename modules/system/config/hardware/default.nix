@@ -54,7 +54,8 @@ in
     "kvm.allow_unsafe_mmio_access=0"
     "zswap.enabled=0"
     "amdgpu.sg_display=0"
-    "resume=UUID=c90cb3d2-feba-424e-a25b-146d24f9bd0d"
+    # hibernation resume commented out
+    # "resume=UUID=c90cb3d2-feba-424e-a25b-146d24f9bd0d"
   ];
 
   # Plymouth boot splash. The stock nixos-loading-white theme is copied and

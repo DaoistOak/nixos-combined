@@ -8,7 +8,7 @@
     local transStateFile = "${config.xdg.configHome}/hypr/transparency-state.conf"
     local transRule = hl.window_rule({
       match = {
-        class = "^(wezterm|ghostty|com\\.mitchellh\\.ghostty|[Kk]itty|[Aa]lacritty|Code|Codium|Visual Studio Code|[Cc]ursor|neovide|[Kk]ate|dolphin|org\\.kde\\.dolphin|[Pp]cmanfm(-qt)?|[Tt]hunar|[Ff]erdium|[Vv]esktop|[Dd]iscord|com\\.rtosta\\.zapzap|com\\.viber\\.Viber|keepassxc|org\\.kde\\.kdeconnect|[Ll]utris|com\\.usebottles\\.bottles|org\\.kde\\.elisa|[Ee]lisa|[Cc]antata|AI-(gemini|chatgpt|perplexity|grok|claude))$",
+        class = "^(wezterm|wezterm-gui|org\\.wezfurlong\\.wezterm|ghostty|com\\.mitchellh\\.ghostty|[Kk]itty|[Aa]lacritty|Code|Codium|Visual Studio Code|[Cc]ursor|neovide|[Kk]ate|dolphin|org\\.kde\\.dolphin|[Pp]cmanfm(-qt)?|[Tt]hunar|[Ff]erdium|[Vv]esktop|[Dd]iscord|com\\.rtosta\\.zapzap|com\\.viber\\.Viber|keepassxc|org\\.kde\\.kdeconnect|[Ll]utris|com\\.usebottles\\.bottles|org\\.kde\\.elisa|[Ee]lisa|[Cc]antata|AI-(gemini|chatgpt|perplexity|grok|claude))$",
       },
       opacity = "0.9 override 0.9 override",
     })

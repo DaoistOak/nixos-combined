@@ -12,6 +12,8 @@
   # You can change versions, add patches, set compilation flags, anything really.
   # https://nixos.wiki/wiki/Overlays
   modifications = final: prev: {
+    # ---- pressure-vessel / gamemode custom workaround: commented out ----
+    /*
     # gamemode: libgamemodeauto.so dlopens "libgamemode.so" by soname, but its
     # rpath only contains glibc, so on NixOS (no global ld.so.cache) the load
     # fails with "gamemodeauto: dlopen failed - libgamemode.so: cannot open
@@ -43,6 +45,7 @@
         done
       '';
     });
+    */
 
     # lazyvim-nix resolves LazyVim's plugin specs with
     # `pkgs.vimPlugins.${name} or null` (nix/lib/plugin-resolution.nix), but

@@ -144,8 +144,8 @@ in
         set -u
         export PATH="/run/current-system/sw/bin:/run/wrappers/bin:${pkgs.coreutils}/bin:${pkgs.bash}/bin:$PATH"
         while true; do
-          if ${pkgs.procps}/bin/pgrep -f pressure-vessel >/dev/null 2>&1 \
-             || ${pkgs.procps}/bin/pgrep -x gamescope >/dev/null 2>&1 \
+          # pressure-vessel check commented out
+          if ${pkgs.procps}/bin/pgrep -x gamescope >/dev/null 2>&1 \
              || ${pkgs.procps}/bin/pgrep -f 'steam_app_' >/dev/null 2>&1; then
             if ${pkgs.systemd}/bin/systemctl --user is-active --quiet makima.service; then
               ${pkgs.systemd}/bin/systemctl --user stop makima.service || true

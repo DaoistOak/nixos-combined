@@ -37,12 +37,13 @@
           condition_cmd = "${config.home.homeDirectory}/.config/hypr/scripts/media-idle-check.sh";
           condition_retry = 30;
         }
-        {
-          timeout = 1800; # 30 minutes
-          on-timeout = "systemctl hibernate";
-          condition_cmd = "${config.home.homeDirectory}/.config/hypr/scripts/media-idle-check.sh";
-          condition_retry = 30;
-        }
+        # hibernation on idle timeout commented out
+        # {
+        #   timeout = 1800; # 30 minutes
+        #   on-timeout = "systemctl hibernate";
+        #   condition_cmd = "${config.home.homeDirectory}/.config/hypr/scripts/media-idle-check.sh";
+        #   condition_retry = 30;
+        # }
       ];
     };
   };

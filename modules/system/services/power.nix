@@ -18,41 +18,43 @@ let
     fi
   '';
 
+  # ---- hacky hibernation: commented out ----
   # Hibernation: allow the full image size and re-enable zram swap after
   # hibernate (the swap header is wiped by the sleep cycle).
-  hibernatePre = [
-    "-${pkgs.runtimeShell} -c '${pkgs.coreutils}/bin/echo 0 > /sys/power/image_size'"
-    "-${pkgs.coreutils}/bin/sync"
-    "-${pkgs.runtimeShell} -c 'echo 3 > /proc/sys/vm/drop_caches'"
-    "-${pkgs.util-linux}/bin/swapoff /dev/zram0"
-  ];
-
-  hibernatePost = [
-    "-${pkgs.runtimeShell} -c '${pkgs.util-linux}/bin/swapon -p 100 /dev/zram0 2>/dev/null || { ${pkgs.util-linux}/bin/mkswap /dev/zram0 >/dev/null 2>&1 && ${pkgs.util-linux}/bin/swapon -p 100 /dev/zram0; }'"
-  ];
+  # hibernatePre = [
+  #   "-${pkgs.runtimeShell} -c '${pkgs.coreutils}/bin/echo 0 > /sys/power/image_size'"
+  #   "-${pkgs.coreutils}/bin/sync"
+  #   "-${pkgs.runtimeShell} -c 'echo 3 > /proc/sys/vm/drop_caches'"
+  #   "-${pkgs.util-linux}/bin/swapoff /dev/zram0"
+  # ];
+  #
+  # hibernatePost = [
+  #   "-${pkgs.runtimeShell} -c '${pkgs.util-linux}/bin/swapon -p 100 /dev/zram0 2>/dev/null || { ${pkgs.util-linux}/bin/mkswap /dev/zram0 >/dev/null 2>&1 && ${pkgs.util-linux}/bin/swapon -p 100 /dev/zram0; }'"
+  # ];
 in
 {
-  # logind: use the power key (LidSwitch) as hibernate, long-press as poweroff.
+  # logind: hibernation triggers commented out.
   services.logind = {
     settings.Login = {
-      HandlePowerKey = "hibernate";
+      # use the power key (LidSwitch) as hibernate, long-press as poweroff.
+      # HandlePowerKey = "hibernate";
       HandlePowerKeyLongPress = "poweroff";
-      HandleLidSwitch = "hibernate";
+      # HandleLidSwitch = "hibernate";
       HandleLidSwitchExternalPower = "suspend";
     };
   };
 
-  # Hibernation services.
-  systemd.services = {
-    "systemd-hibernate".serviceConfig = {
-      ExecStartPre = hibernatePre;
-      ExecStartPost = hibernatePost;
-    };
-    "systemd-suspend-then-hibernate".serviceConfig = {
-      ExecStartPre = hibernatePre;
-      ExecStartPost = hibernatePost;
-    };
-  };
+  # ---- hibernation services: commented out ----
+  # systemd.services = {
+  #   "systemd-hibernate".serviceConfig = {
+  #     ExecStartPre = hibernatePre;
+  #     ExecStartPost = hibernatePost;
+  #   };
+  #   "systemd-suspend-then-hibernate".serviceConfig = {
+  #     ExecStartPre = hibernatePre;
+  #     ExecStartPost = hibernatePost;
+  #   };
+  # };
 
   # CPU frequency governor (power-profiles-daemon is disabled, so set directly).
   powerManagement.cpuFreqGovernor = "schedutil";

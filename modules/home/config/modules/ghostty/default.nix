@@ -62,6 +62,11 @@ in
       # Fully opaque in-app; Hyprland applies the uniform 0.90 transparency
       # (see the whitelist in hypr/.../settings/keybinds.nix).
       background-opacity = 1.0;
+      # Request compositor background blur. On Wayland Ghostty uses the
+      # ext-background-effect-v1 protocol (exposed by Hyprland); on Linux the
+      # intensity is ignored and any true value enables blur. Without this,
+      # Ghostty is transparent but not blurred while kitty/alacritty are.
+      background-blur = true;
 
       # Runtime-swappable colors: built-in Ghostty theme for the selection +
       # primary-color overrides. scripts/theme rewrites the config-file.

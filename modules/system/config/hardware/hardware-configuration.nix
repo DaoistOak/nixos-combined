@@ -56,8 +56,9 @@
       enable = true;
     };
     # --- Kernel Packages ---
+    # Kernel packages owned by modules/system/config/kernel (linux default kernel).
     # Latest kernel contains AMD PSR/Replay corruption fixes for Hawk Point (drm/amd#5087)
-    kernelPackages = pkgs.linuxPackages_latest;
+    # kernelPackages = pkgs.linuxPackages_latest;
     # kernelPackages = pkgs.linuxPackages;
     # kernelPackages = pkgs.linuxPackages_lqx;
 
