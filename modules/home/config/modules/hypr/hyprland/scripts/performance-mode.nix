@@ -61,18 +61,20 @@
         # Re-entering `start` would otherwise make `end` restore zeros instead of
         # the original corner radii/opacity. Conversely, refresh a stale backup
         # when currently settings are not Gaming mode applied to that backup.
-        local check tmp
+        local check check_current tmp
         check="$(mktemp)"
+        check_current="$(mktemp)"
         tmp="$(mktemp)"
         if [ -f "$NOCTALIA_BAK" ]; then
           ${pkgs.gawk}/bin/awk -f ${./src/noctalia-gaming-transform.awk} "$NOCTALIA_BAK" > "$check"
-          if ! cmp -s "$check" "$NOCTALIA_SETTINGS"; then
+          ${pkgs.gawk}/bin/awk -f ${./src/noctalia-gaming-transform.awk} "$NOCTALIA_SETTINGS" > "$check_current"
+          if ! cmp -s "$check" "$check_current"; then
             cp "$NOCTALIA_SETTINGS" "$NOCTALIA_BAK"
           fi
         else
           cp "$NOCTALIA_SETTINGS" "$NOCTALIA_BAK"
         fi
-        rm -f "$check"
+        rm -f "$check" "$check_current"
         ${pkgs.gawk}/bin/awk -f ${./src/noctalia-gaming-transform.awk} "$NOCTALIA_SETTINGS" > "$tmp"
         cp "$tmp" "$NOCTALIA_SETTINGS"
         rm -f "$tmp"
