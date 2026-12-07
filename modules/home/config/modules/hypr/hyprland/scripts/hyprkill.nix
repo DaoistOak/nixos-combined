@@ -10,7 +10,7 @@
       # non-responding ones.
       #
       # Note: `hyprctl kill` kills the FOCUSED window (no address arg in
-      # Hyprland 0.56.x), so we focus the target window by address first,
+      # Hyprland 0.57.x), so we focus the target window by address first,
       # then kill it.
       # Requires: hyprctl, jq. notify-send optional (toast).
       LOG="/tmp/hyprkill.log"

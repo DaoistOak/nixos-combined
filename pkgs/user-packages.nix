@@ -36,10 +36,6 @@ with pkgs;
   pay-respects
   quickshell
   socat
-  (pkgs.writeShellApplication {
-    name = "phone-idle-inhibitor";
-    text = builtins.readFile ../scripts/phone-idle-inhibitor;
-  })
   hyprland-guiutils
   rPackages.metropolis
 ]

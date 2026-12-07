@@ -210,16 +210,6 @@ PYEOF
         });
       };
     };
-    python313Packages = prev.python313Packages.override {
-      overrides = self: super: {
-        sphinx = super.sphinx.overridePythonAttrs (oldAttrs: {
-          disabled = false;
-        });
-        picosvg = super.picosvg.overridePythonAttrs (oldAttrs: {
-          doCheck = false;
-        });
-      };
-    };
 
     # sesh pulls go-mockery in as a code-generation build tool and rebuilds it with
     # buildGo127Module, because sesh itself is a buildGo127Module package:
@@ -254,55 +244,18 @@ PYEOF
     # hypr-edgehover: forward edge-gap pointer motion to adjacent Hyprland windows.
     # Built against the flake Hyprland dev output (headers + hyprland.pc via
     # pkg-config). Its Requires deps come from hyprland's git-pinned ecosystem.
-    # Main (77b5e14): "adapt to Hyprland v0.56" — builds against v0.56.1
-    # headers (pre-#15779: desktop/view/Window.hpp still present).
+    # 5f8f033, `v0.1.1-v0.57.2`; requires libeis-1.0 (nixpkgs `libei`).
     hyprEdgehover = import ../pkgs/hypr-edgehover.nix { inherit inputs; };
 
     # hyprwinwrap: display any window as a background/wallpaper in Hyprland.
     # Built against the flake Hyprland dev output (hyprland.pc via pkg-config).
-    # Pinned to a72d3ee (v0.56.0 line in its hyprpm.toml; v0.56.1 is a patch on
-    # the same ABI line).
+    # 60d8a8a, `0.57`; hyprpm.toml maps Hyprland v0.57.0/1/2 to this rev.
     hyprWinwrap = import ../pkgs/hyprwinwrap.nix { inherit inputs; };
 
     # Unpacked Chromium extensions for --load-extension (the Chrome Web Store
     # install flow does not work in ungoogled-chromium). Exposes
     # chromiumExtensions.loadArg plus the individual extension packages.
     chromiumExtensions = import ../pkgs/chromium-extensions { pkgs = final; };
-
-    # AI-SLOP Detector: evidence-based static analyzer for AI-generated code
-    # slop patterns (empty functions, fake docs, inflated comments, etc.).
-    # Free, MIT, fully offline. Exposes the `slop-detector` CLI which the nvim
-    # config calls on BufWritePost to produce the lualine `AI-{score}` status
-    # and per-file inline diagnostics.
-    ai-slop-detector = prev.python3Packages.buildPythonPackage {
-      pname = "ai-slop-detector";
-      version = "3.10.1";
-      src = prev.fetchurl {
-        url = "https://files.pythonhosted.org/packages/61/1c/aa467a9b2e18495bb20c25ca010351bf19b379630e24884688daa91a6667/ai_slop_detector-3.10.1.tar.gz";
-        hash = "sha256-KFR11bsAtuU317qJFyK4lP61LumhNrpB6afxvdiW8O0=";
-      };
-      pyproject = true;
-      build-system = with prev.python3Packages; [ setuptools ];
-      propagatedBuildInputs = with prev.python3Packages; [
-        pyyaml radon jinja2 rich pydantic
-      ];
-      doCheck = false;
-    };
-
-    # SynthScan: pattern-based AI-generated code detector. Supports C/C++,
-    # Python, JS/TS, Go, Rust, and many other file types via regex patterns.
-    # Zero external dependencies, MIT, fully offline. Used for C++ files (.cpp,
-    # .cc, .h, .hpp, .cxx) where ai-slop-detector lacks parser support.
-    synthscan = prev.python3Packages.buildPythonPackage {
-      pname = "synthscan";
-      version = "2.0.1";
-      src = prev.fetchurl {
-        url = "https://files.pythonhosted.org/packages/33/44/b6150a8690fb0294974e44ad52d86a289edaf29ef37de999728bac8fde3c/synthscan-2.0.1-py3-none-any.whl";
-        hash = "sha256-5poiFmiNcsnpJB3hEAylY8xuFsGblipf5QUZyKzXqCg=";
-      };
-      format = "wheel";
-      doCheck = false;
-    };
 
       # hyprland-guiutils disabled (see above)
   };

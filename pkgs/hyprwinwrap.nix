@@ -2,8 +2,7 @@
 # No flake upstream; build with cmake against the flake Hyprland dev output
 # (hyprland.pc via pkg-config). Requires deps are resolved from hyprland's
 # OWN git-pinned ecosystem (hyprland-packages overlay over the repo nixpkgs).
-# Pinned to a72d3ee (v0.56.0 line in its hyprpm.toml; v0.56.1 is a patch on
-# the same ABI line).
+# Pinned to 60d8a8a, `0.57`; hyprpm.toml maps Hyprland v0.57.0/1/2 to this rev.
 { inputs, ... }:
 
 let

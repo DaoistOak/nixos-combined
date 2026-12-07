@@ -19,9 +19,8 @@ return {
         local y_old = sections.lualine_y or {}
 
         -- Sections rearranged left-to-right: mode | diagnostics | search | sep.
-        -- The AI score is gone, so the x slot stays empty; original x content
-        -- still goes to y and original y to z, keeping the surface0 -> surface1
-        -- -> surface2 gradient the theme paints across c/y/z.
+        -- Original x content goes to y and original y to z, keeping the
+        -- surface0 -> surface1 -> surface2 gradient the theme paints across c/y/z.
         sections.lualine_a = {
           {
             "mode",

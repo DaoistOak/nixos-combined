@@ -148,7 +148,6 @@ in
   xdg.configFile."nvim/lua/config/terminals.lua".source = ./src/nvim/lua/config/terminals.lua;
   xdg.configFile."nvim/lua/config/runner.lua".source = ./src/nvim/lua/config/runner.lua;
   xdg.configFile."nvim/lua/config/lazy.lua".source = ./src/nvim/lua/config/lazy.lua;
-  xdg.configFile."nvim/lua/config/ai-slop.lua".source = ./src/nvim/lua/config/ai-slop.lua;
 
   home.activation.nvimPruneStaleConfig =
     lib.hm.dag.entryAfter
@@ -196,12 +195,6 @@ in
     pkgs.stylua
     pkgs.lua-language-server
     pkgs.sqlite
-    # AI-SLOP Detector CLI — runs on BufWritePost via the autocmd in
-    # config/ai-slop.lua to produce the lualine AI score + inline warnings.
-    pkgs.ai-slop-detector
-    # SynthScan CLI — pattern-based AI code detector for C++ files
-    # (.cpp/.cc/.h/.hpp/.cxx) where ai-slop-detector lacks parser support.
-    pkgs.synthscan
   ];
 
   xdg.configFile."nvim/lua/config/nix.lua" = {

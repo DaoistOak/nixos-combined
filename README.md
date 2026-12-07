@@ -85,7 +85,7 @@ Built on the dendritic pattern: `flake-parts` + `import-tree` for auto-discovery
 - `flake-parts/` — auto-discovered flake-parts modules
 - `overlays/` — package overlays (additions, modifications, NUR)
 - `pkgs/` — package definitions (reachable only through `overlays/`)
-- `scripts/` — `updt` update helper, `theme` switcher, `update-hyprland.sh`, `phone-idle-inhibitor`
+- `scripts/` — `updt` update helper, `theme` switcher, `update-hyprland.sh`
 
 ## 🤝 Contributing
 

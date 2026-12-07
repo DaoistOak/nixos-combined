@@ -17,7 +17,7 @@ let
 in
 hyprPkgs.stdenv.mkDerivation {
   pname = "hypr-edgehover";
-  version = "0.1.0";
+  version = "0.1.1";
 
   src = inputs.hypr-edgehover;
 
@@ -28,6 +28,7 @@ hyprPkgs.stdenv.mkDerivation {
   # hyprland.pc Requires: aquamarine, hyprcursor, hyprgraphics, hyprlang,
   # hyprutils, libdrm, egl, cairo, xkbcommon, libinput, wayland-server,
   # xcb, xcb-render, xcb-xfixes, xcb-icccm, xcb-composite, xcb-res, xcb-errors
+  # hypr-edgehover additionally requires libeis-1.0 (nixpkgs `libei`).
   buildInputs = [
     hyprDev
     hyprPkgs.aquamarine
@@ -40,6 +41,7 @@ hyprPkgs.stdenv.mkDerivation {
     hyprPkgs.cairo
     hyprPkgs.libxkbcommon
     hyprPkgs.libinput
+    hyprPkgs.libei
     hyprPkgs.wayland
     hyprPkgs.pango
     hyprPkgs.libxcb

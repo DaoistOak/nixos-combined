@@ -239,7 +239,7 @@
       ];
 
       # Layer rules — bars, panels, OSD, notifications, wallpaper, widgets
-      # Valid effects for hl.layer_rule in Hyprland v0.56: no_anim, blur,
+      # Valid effects for hl.layer_rule in Hyprland v0.57: no_anim, blur,
       # blur_popups, ignore_alpha, dim_around, xray, animation, order,
       # above_lock, no_screen_share.
       layer_rule = [

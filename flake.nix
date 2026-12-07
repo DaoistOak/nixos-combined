@@ -26,24 +26,21 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hyprland = {
-      # v0.56.2 (efb50993), current stable. Revs below must move together with
+      # v0.57.2 (11cbc6c5). Revs below must move together with
       # hypr-dynamic-cursors: the plugin pins an exact compositor commit, so a
       # mismatched pair fails at load with "version mismatch!".
-      url = "github:hyprwm/Hyprland/efb50993780079460b0cbed1363e2166a2de1d9f";
+      url = "github:hyprwm/Hyprland/11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947";
 
-      # nixpkgs override (glaze). v0.56.2's CMakeLists does
-      # `find_package(glaze 7...<8 QUIET)` and falls back to FetchContent when
-      # that misses -- which always happens on Hyprland's default nixpkgs pin
-      # (e72e4f2, glaze 8.0.0), so the build dies in the sandbox with "could
-      # not find git for clone of glaze". nixpkgs' own hyprland package works
+      # nixpkgs override (glaze). Hyprland's CMakeLists falls back to
+      # FetchContent when glaze is not found, which would otherwise require
+      # network access in the sandbox. nixpkgs' own hyprland package works
       # around this with a postPatch, but that only helps the nixpkgs package:
       # the plugin flakes (hypr-dynamic-cursors, hyprland-scroll-overview) build
       # their OWN copy of Hyprland for its headers, and no downstream override
       # reaches those. Pinning the input's nixpkgs instead fixes it at the
       # source for every consumer, and drops the postPatch entirely.
-      # 61b7c44c is Hyprland's own v0.56.1 nixpkgs pin and ships glaze 7.9.0,
-      # which satisfies the constraint; v0.56.2 is a patch release on top of
-      # the v0.56.1 tree, so the rest of its deps are unchanged.
+      # 61b7c44c ships glaze 7.9.0, which satisfies Hyprland's constraint;
+      # scratch builds against v0.57.2 passed with this pin.
       inputs.nixpkgs.url = "github:NixOS/nixpkgs/61b7c44c4073f0b827768aff0049561b5110ea5a";
     };
 
@@ -54,7 +51,7 @@
     # (e.g. hypridle + custom tools that link against it).
     hyprland-guiutils = {
       url = "github:hyprwm/hyprland-guiutils/d038577531e3ab6646b13a82d17e610be34c30cc";
-      # Pinned ahead of the main HEAD so a bump to a post-v0.56.x revision
+      # Pinned ahead of the main HEAD so a bump to a post-v0.57.x revision
       # cannot silently change the ABI of the C libs we link against.
       # Bump together with the pinned Hyprland rev + hyprwinwrap/hypr-edgehover
       # revs if the Hyprland ecosystem API changes.
@@ -79,34 +76,29 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hypr-dynamic-cursors = {
-      # 5a22428 is the rev hyprpm.toml pins for v0.56.2 (efb50993...); it is
-      # the "draw cursor on toplevel capture like hl" fix, required because
-      # 0.56.2 changed the renderSoftwareCursorsFor signature (#15638) and the
-      # 0.56.1 pin (f5ba36c) no longer resolves. Switch both together.
-      url = "github:VirtCode/hypr-dynamic-cursors/5a224284872208b5324759d535d65061043725de";
+      # 2749c9d (remote main). Switch together with Hyprland; the plugin checks
+      # the exact compositor commit hash at load time. Matched-set build and
+      # `nm` symbol checks passed for Hyprland v0.57.2; runtime is untested.
+      url = "github:VirtCode/hypr-dynamic-cursors/2749c9d2c4377a3bb8d37bb3358c7f11fb77f2d2";
       inputs.hyprland.follows = "hyprland";
     };
     hyprland-scroll-overview = {
-      # new-release branch: supports Hyprland v0.56.2 (see hyprpm.toml pin
-      # 07a944e4...). The old main branch (3eb62e3) no longer compiles against
-      # the v0.56.2 headers (HLWorkspace.hpp moved).
-      url = "github:yayuuu/hyprland-scroll-overview/07a944e4d16f11d2d9be6ce10bea74a6f1e5f2ae";
+      # new-release branch, Hyprland v0.57.2 `update-0.57` source compatibility.
+      # a8dcca6. Matched-set build + `nm` checks passed; runtime is untested.
+      url = "github:yayuuu/hyprland-scroll-overview/a8dcca6fe3ddc2164774cb6925bc67c0b974a78f";
       inputs.hyprland.follows = "hyprland";
     };
     # No flake upstream; plain source, packaged manually in pkgs/hyprwinwrap.nix
     hyprwinwrap = {
-      # 3b6e337 is the single rev hyprpm.toml pins for v0.56.0, v0.56.1 AND
-      # v0.56.2 (the plugin needed no source change across those patches).
-      url = "github:gen3vra/hyprwinwrap/3b6e337b9ee934ee23179d1445cb8cacfc38af28";
+      # 60d8a8a, `0.57`. hyprpm.toml maps Hyprland v0.57.0/1/2 to this rev.
+      url = "github:gen3vra/hyprwinwrap/60d8a8a33e468efdf210d4d05b7e82979bea819b";
       flake = false;
     };
     # No flake in this repo; plain source, packaged manually in pkgs/hypr-edgehover.nix
     hypr-edgehover = {
-      # 77b5e14 (main, "adapt to Hyprland v0.56"): builds against v0.56.x
-      # headers. Still pre-#15779, so desktop/view/Window.hpp must exist —
-      # PR #15779 merged 2026-08-17, AFTER the v0.56.2 tag (2026-08-05), so
-      # v0.56.2 is safe. Bumping past v0.56.2 WILL break this plugin.
-      url = "github:gfhdhytghd/hypr-edgehover/77b5e1445361b3a1f7b6f03bb4bee15e91229c94";
+      # 5f8f033, `v0.1.1-v0.57.2`; release targets Hyprland v0.57.2.
+      # Requires libeis-1.0 (nixpkgs `libei`); see pkgs/hypr-edgehover.nix.
+      url = "github:gfhdhytghd/hypr-edgehover/5f8f03393df197bdce3143cfecdced21a185a321";
       flake = false;
     };
     preload-ng.url = "github:miguel-b-p/preload-ng";
