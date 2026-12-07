@@ -1,8 +1,8 @@
 { config, pkgs, lib, ... }:
 {
-  # Linux default kernel (NixOS `boot.kernelPackages` default is `pkgs.linuxPackages`);
-  # no kernelPackages override -- unnecessary custom kernel overrides commented out.
-  # boot.kernelPackages = pkgs.linuxPackages;
+  # Latest mainline kernel (`pkgs.linuxPackages_latest`); custom kernel
+  # overrides commented out. (`pkgs.linuxPackages` would be the NixOS default.)
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   # ---- custom kernel: commented out ----
   # The CachyOS bore+BTTF kernel (with LTO). Single point of ownership so a
