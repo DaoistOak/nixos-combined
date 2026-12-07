@@ -88,15 +88,23 @@
 
       case "''${1:-}" in
         start)
-          apply_hyprland
-          apply_noctalia
+          if ! apply_hyprland; then
+            echo "apply_hyprland failed; applying Noctalia anyway" >&2
+          fi
+          if ! apply_noctalia; then
+            echo "apply_noctalia failed" >&2
+          fi
           "${config.xdg.configHome}/hypr/scripts/border-rotate.sh" off
           systemctl --user stop makima.service || true
           ${pkgs.libnotify}/bin/notify-send -i security-high "Performance mode" "Transparency, gaps and corners disabled; makima off"
           ;;
         end)
-          restore_hyprland
-          restore_noctalia
+          if ! restore_hyprland; then
+            echo "restore_hyprland failed; restoring Noctalia anyway" >&2
+          fi
+          if ! restore_noctalia; then
+            echo "restore_noctalia failed" >&2
+          fi
           "${config.xdg.configHome}/hypr/scripts/border-rotate.sh" on
           systemctl --user start makima.service || true
           ${pkgs.libnotify}/bin/notify-send "Performance mode" "Desktop profile restored; makima on"
