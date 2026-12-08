@@ -195,7 +195,6 @@
           fi
           "${config.xdg.configHome}/hypr/scripts/border-rotate.sh" off
           systemctl --user stop makima.service || true
-          ${pkgs.libnotify}/bin/notify-send -i security-high "Performance mode" "Transparency, gaps and corners disabled; makima off"
           ;;
         end)
           if ! restore_hyprland; then
@@ -206,7 +205,6 @@
           fi
           "${config.xdg.configHome}/hypr/scripts/border-rotate.sh" on
           systemctl --user start makima.service || true
-          ${pkgs.libnotify}/bin/notify-send "Performance mode" "Desktop profile restored; makima on"
           ;;
         *)
           echo "usage: $0 {start|end}" >&2
