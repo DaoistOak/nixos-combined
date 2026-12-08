@@ -25,6 +25,7 @@
 
       NOCTALIA_SETTINGS="${config.xdg.stateHome}/noctalia/settings.toml"
       NOCTALIA_BAK="${config.xdg.cacheHome}/hypr/noctalia-settings.perf-bak"
+      NOCTALIA_KEYS_BAK="${config.xdg.cacheHome}/hypr/noctalia-settings.perf-keys"
 
       apply_hyprland() {
         hyprctl eval 'hl.config({
@@ -54,9 +55,102 @@
         hyprctl eval 'hyprTrans.force(hyprTrans.get())'
       }
 
+      noctalia_set() {
+        noctalia msg config-set "$1" "$2" >/dev/null
+      }
+
+      noctalia_bar_names() {
+        local order
+        order="$(noctalia msg config-get bar.order 2>/dev/null || printf '[]')"
+        printf '%s\n' "$order" | tr "'" '"' | jq -r '.[]?' 2>/dev/null || true
+      }
+
+      noctalia_gaming_keys() {
+        local bar key
+        local bar_names=()
+        mapfile -t bar_names < <(noctalia_bar_names)
+        if [ "''${#bar_names[@]}" -eq 0 ]; then bar_names=(default); fi
+
+        for bar in "''${bar_names[@]}"; do
+          for key in \
+            background_opacity \
+            radius \
+            radius_top_left \
+            radius_top_right \
+            radius_bottom_left \
+            radius_bottom_right \
+            concave_edge_corners; do
+            printf 'bar.%s.%s\n' "$bar" "$key"
+          done
+        done
+
+        for key in \
+          background_opacity \
+          radius \
+          radius_top_left \
+          radius_top_right \
+          radius_bottom_left \
+          radius_bottom_right \
+          concave_edge_corners; do
+          printf 'dock.%s\n' "$key"
+        done
+
+        printf '%s\n' \
+          notification.background_opacity \
+          osd.background_opacity \
+          shell.screen_corners.enabled
+      }
+
+      noctalia_save_gaming_originals() {
+        local output=$1 key value
+        mkdir -p "$(dirname "$output")"
+        : > "$output"
+        while IFS= read -r key; do
+          if value="$(noctalia msg config-get "$key")"; then
+            printf '%s\t%s\n' "$key" "$value" >> "$output"
+          else
+            echo "failed to read Noctalia key $key" >&2
+            return 1
+          fi
+        done < <(noctalia_gaming_keys)
+      }
+
+      noctalia_apply_gaming() {
+        local key
+        while IFS= read -r key; do
+          case "$key" in
+            *.background_opacity)
+              noctalia_set "$key" 1.0
+              ;;
+            *.radius | *.radius_top_left | *.radius_top_right | *.radius_bottom_left | *.radius_bottom_right)
+              noctalia_set "$key" 0
+              ;;
+            *.concave_edge_corners | shell.screen_corners.enabled)
+              noctalia_set "$key" false
+              ;;
+            *)
+              echo "unknown Noctalia Gaming key $key" >&2
+              return 1
+              ;;
+          esac
+        done < <(noctalia_gaming_keys)
+      }
+
+      noctalia_restore_gaming() {
+        local input=$1 key value
+        [ -f "$input" ] || return 0
+        while IFS=$'\t' read -r key value; do
+          [ -n "$key" ] || continue
+          noctalia_set "$key" "$value"
+        done < "$input"
+      }
+
       apply_noctalia() {
         [ -f "$NOCTALIA_SETTINGS" ] || return 0
         mkdir -p "$(dirname "$NOCTALIA_BAK")"
+        if [ ! -f "$NOCTALIA_KEYS_BAK" ]; then
+          noctalia_save_gaming_originals "$NOCTALIA_KEYS_BAK"
+        fi
         # Never replace an existing backup with an already-Gaming-mode snapshot.
         # Re-entering `start` would otherwise make `end` restore zeros instead of
         # the original corner radii/opacity. Conversely, refresh a stale backup
@@ -78,11 +172,16 @@
         ${pkgs.gawk}/bin/awk -f ${./src/noctalia-gaming-transform.awk} "$NOCTALIA_SETTINGS" > "$tmp"
         cp "$tmp" "$NOCTALIA_SETTINGS"
         rm -f "$tmp"
+        noctalia_apply_gaming
       }
 
       restore_noctalia() {
         [ -f "$NOCTALIA_BAK" ] || return 0
         cp "$NOCTALIA_BAK" "$NOCTALIA_SETTINGS"
+        if [ -f "$NOCTALIA_KEYS_BAK" ]; then
+          noctalia_restore_gaming "$NOCTALIA_KEYS_BAK"
+          rm -f "$NOCTALIA_KEYS_BAK"
+        fi
         rm -f "$NOCTALIA_BAK"
       }
 

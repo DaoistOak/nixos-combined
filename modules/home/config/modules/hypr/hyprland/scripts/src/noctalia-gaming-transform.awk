@@ -1,6 +1,9 @@
           function emit_section(    sec, target, in_opacity_sec, has_rc, has_radius, has_tl, has_tr, has_bl, has_br, line, i) {
-            if (header == "")
+            if (header == "") {
+              for (i = 1; i <= nb; i++)
+                print body[i]
               return
+            }
             sec = current_sec
             target = (sec == "dock" || sec ~ /^bar\./)
             in_opacity_sec = target || sec == "notification" || sec == "osd"
