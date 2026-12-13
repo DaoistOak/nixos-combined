@@ -395,6 +395,42 @@ function M.file(opts)
   end
 
   local ext = vim.fn.fnamemodify(file, ":e")
+
+  -- GHDL: vhdl is compiled, but its model (analyse → elaborate → run) does not
+  -- fit the cc -o binary model, so handle it here. <leader>rc stops after
+  -- elaborate; <leader>rr also runs.
+  if ext == "vhdl" or ext == "vhd" then
+    local ctx = compiled_context()
+    if not ctx then
+      return
+    end
+    local stem = ctx.stem
+    local analyse = ("ghdl -a %s"):format(q(ctx.file))
+    local elaborate = ("ghdl -e %s"):format(stem)
+    local run = ("ghdl -r %s"):format(stem)
+
+    local cmd
+    if opts.only then
+      cmd = join(("mkdir -p %s &&"):format(q(ctx.build)), ("cd %s &&"):format(q(ctx.build)), analyse, "&&", elaborate)
+    else
+      cmd = join(("mkdir -p %s &&"):format(q(ctx.build)), ("cd %s &&"):format(q(ctx.build)), analyse, "&&", elaborate, "&&", run)
+    end
+
+    if opts.nix then
+      local wrapped = in_nix(M.root(), cmd)
+      if not wrapped then
+        return warn(("no flake.nix or shell.nix in %s"):format(M.root()))
+      end
+      cmd = wrapped
+    end
+
+    dispatch(cmd)
+    if opts.only then
+      vim.notify(("runner: elaborated to %s"):format(ctx.build), vim.log.levels.INFO)
+    end
+    return
+  end
+
   local recipe = compiled[ext]
 
   local cmd

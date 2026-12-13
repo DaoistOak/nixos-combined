@@ -1,0 +1,49 @@
+@import "launcher.rasi"
+
+/* Catppuccin Macchiato, teal accents. */
+* {
+    accent:                     #8bd5ca;
+    selected:                   #8bd5ca;
+    active:                     #8bd5ca;
+    urgent:                     #8bd5ca;
+    background:                 #24273a;
+    background-alt:             #24273a99;
+    text:                       #cad3f5;
+    foreground:                 #cad3f5;
+}
+
+window {
+    border-color:               @accent;
+}
+
+textbox-prompt-colon {
+    border-color:               @accent;
+}
+
+entry {
+    border-color:               @accent;
+}
+
+listview {
+    border-color:               @accent;
+}
+
+element normal.active {
+    background-color:           @accent;
+}
+
+element selected.normal {
+    background-color:           @accent;
+}
+
+element selected.active {
+    background-color:           @accent;
+}
+
+button {
+    background-color:           @accent;
+}
+
+button selected {
+    background-color:           @accent;
+}

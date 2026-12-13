@@ -35,6 +35,8 @@
         stock // { override = _: stock; };
     };
 
+    steam.enable = true;
+
     xwayland.enable = true;
     xwayland.package = pkgs.xwayland;
 

@@ -25,6 +25,7 @@ return {
         rust_analyzer = {},
         sqls = {},
         taplo = {}, -- toml
+        vhdl_ls = {},
         ts_ls = {}, -- javascript + typescript
         yamlls = {},
         zls = {}, -- zig

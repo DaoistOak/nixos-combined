@@ -9,7 +9,7 @@
     text = ''
       #!/usr/bin/env bash
       # Apply/restore the "performance mode" (gaps/corners/transparency/border
-      # rotate/makima) profile. Invoked by GameMode's custom start/end hooks
+      # rotate) profile. Invoked by GameMode's custom start/end hooks
       # (see pkgs/system-programs.nix -> programs.gamemode.settings.custom),
       # not by a Hyprland keybind anymore. Args: start | end
       set -euo pipefail
@@ -194,7 +194,6 @@
             echo "apply_noctalia failed" >&2
           fi
           "${config.xdg.configHome}/hypr/scripts/border-rotate.sh" off
-          systemctl --user stop makima.service || true
           ;;
         end)
           if ! restore_hyprland; then
@@ -204,7 +203,6 @@
             echo "restore_noctalia failed" >&2
           fi
           "${config.xdg.configHome}/hypr/scripts/border-rotate.sh" on
-          systemctl --user start makima.service || true
           ;;
         *)
           echo "usage: $0 {start|end}" >&2

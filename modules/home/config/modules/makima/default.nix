@@ -8,7 +8,7 @@
 let
   makima = pkgs.makima;
 
-  enable = true;
+  enable = false;
 
   # makima matches a config file against the device name reported by evdev
   # EXACTLY — `associated_device_name == device.name()` in src/udev_monitor.rs,

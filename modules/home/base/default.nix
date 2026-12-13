@@ -59,6 +59,11 @@ in
   xdg.configFile."gtk-4.0/gtk.css".force = true;
   xdg.configFile."mimeapps.list".force = true;
 
+  # Some cursor packages (e.g. Catppuccin) ship a lower-cased icon directory;
+  # override Home Manager's `share/icons/<name>` source accordingly.
+  xdg.dataFile."icons/${config.home.pointerCursor.name}".source =
+    lib.mkForce "${config.home.pointerCursor.package}/share/icons/${lib.toLower config.home.pointerCursor.name}";
+
   # stylix writes ~/.local/share/flatpak/overrides/global for flatpak theming;
   # a real file already exists there (Wayland/sockets+DRI override), so merge
   # both into the managed file instead of clobbering it.

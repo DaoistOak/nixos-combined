@@ -94,6 +94,7 @@ in
       rust
       scss
       sql
+      vhdl
     ];
 
     # Binaries for the LSP servers listed in src/nvim/lua/plugins/lsp.lua.
@@ -137,6 +138,7 @@ in
       # provides cssls, jsonls and html on top of vim's built-in syntax
       vscode-langservers-extracted
       yaml-language-server
+      vhdl-ls
       zls
     ];
   };

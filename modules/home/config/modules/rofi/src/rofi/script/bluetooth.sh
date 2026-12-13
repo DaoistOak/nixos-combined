@@ -305,7 +305,7 @@ show_menu() {
 }
 
 # Rofi command to pipe into, can add any options here
-rofi_command="rofi -theme /home/shridal/.config/hypr/rofi/themes/bluetooth.rasi -dmenu -no-fixed-num-lines -yoffset -100 -i -p"
+rofi_command="rofi -theme $HOME/.config/rofi/themes/catppuccin-macchiato-teal.rasi -dmenu -no-fixed-num-lines -yoffset -100 -i -p"
 
 case "$1" in
     --status)

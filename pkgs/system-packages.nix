@@ -44,6 +44,7 @@ with pkgs;
   direnv
   gcc
   gdb
+  ghdl
   git
   gnumake
   jq
@@ -203,6 +204,5 @@ with pkgs;
   times-newer-roman
   wl-clipboard
   xclip
-  makima
   psutils
 ]
