@@ -1,0 +1,13 @@
+[13-12-2026 08:02:14:964][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Apps\Gustav\Code\EoCServer\Server\GameStateMachine.cpp 65 esv::GameStateMachine::SetTargetState]: esv::GameStateQueued: Uninitialized
+
+[13-12-2026 08:02:14:964][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Apps\Gustav\Code\EoCServer\Server\GameStateMachine.cpp 84 esv::GameStateMachine::Update]: SERVER STATE SWAP - from: Unknown, to: Uninitialized
+
+[13-12-2026 08:02:15:677][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Apps\Gustav\Code\EoCClient\Client\GameStateMachine.cpp 130 ecl::GameStateMachine::SetTargetState]: ecl::GameStateQueued: InitMenu
+[13-12-2026 08:02:15:805][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Apps\Gustav\Code\EoCClient\Client\GameStateMachine.cpp 130 ecl::GameStateMachine::SetTargetState]: ecl::GameStateQueued: StartLoading
+[13-12-2026 08:02:15:805][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Apps\Gustav\Code\EoCClient\Client\GameStateMachine.cpp 130 ecl::GameStateMachine::SetTargetState]: ecl::GameStateQueued: Init
+[13-12-2026 08:02:15:805][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Apps\Gustav\Code\EoCClient\Client\GameStateMachine.cpp 130 ecl::GameStateMachine::SetTargetState]: ecl::GameStateQueued: LoadPsoCache
+[13-12-2026 08:02:15:805][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Apps\Gustav\Code\EoCClient\Client\GameStateMachine.cpp 130 ecl::GameStateMachine::SetTargetState]: ecl::GameStateQueued: LoadModule
+[13-12-2026 08:02:15:805][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Apps\Gustav\Code\EoCClient\Client\GameStateMachine.cpp 130 ecl::GameStateMachine::SetTargetState]: ecl::GameStateQueued: LoadMenu
+[13-12-2026 08:02:15:805][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Apps\Gustav\Code\EoCClient\Client\GameStateMachine.cpp 130 ecl::GameStateMachine::SetTargetState]: ecl::GameStateQueued: StopLoading
+[13-12-2026 08:02:15:805][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Apps\Gustav\Code\EoCClient\Client\GameStateMachine.cpp 113 ecl::GameStateMachine::SetTargetStateAfterFade]: ecl::GameStateQueued: Menu after fade: FadeInFadeOut
+[13-12-2026 08:02:24:110][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Framework\Code\GameNet\PortMapperUPnP.cpp 115 net::PortMapperUPnP::Discover]: [NET] Discovery finished... no usable UPnP enabled routers found

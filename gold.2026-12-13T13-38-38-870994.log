@@ -1,0 +1,7 @@
+[13-12-2026 07:53:39:575][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Framework\Code\DiscordBinding\DiscordAPIManager.cpp 71 dsc::DiscordAPIManager::Init]: Failed to initialize discord core: 4
+[13-12-2026 07:53:39:610][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Framework\Code\RenderFramework\vk\API.cpp 1290 rf::vk::API::CreateVkDevice]: Driver info:
+  ID: MESA_RADV
+  Name: radv
+  Info: Mesa 26.3.1
+
+[13-12-2026 07:53:39:658][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Framework\Code\RenderFramework\vk\RenderFrame.cpp 68 rf::vk::RenderFrame::RenderFrame]: failed to create swap chain

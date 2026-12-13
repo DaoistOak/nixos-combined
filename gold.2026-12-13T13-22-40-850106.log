@@ -1,0 +1,3 @@
+[13-12-2026 07:37:41:573][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Framework\Code\DiscordBinding\DiscordAPIManager.cpp 71 dsc::DiscordAPIManager::Init]: Failed to initialize discord core: 4
+[13-12-2026 07:37:41:574][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Framework\Code\RenderFramework\vk\API.cpp 744 rf::vk::API::Die]: required extension VK_KHR_surface not found in list of available extensions
+[13-12-2026 07:37:41:574][D:\Jenkins\workspace\Repo\FW4\Release\Stable\LSProjects\Framework\Code\RenderFramework\vk\API.cpp 745 rf::vk::API::Die]:  ^ critical error -> aborting

@@ -5,8 +5,10 @@ let
 in
 with pkgs;
 [
-  # --- Desktop Environment & Wayland Compositor ---
+  # --- Desktop Environment & Window Managers ---
   swayidle
+  i3status
+  i3lock
 
   # --- Web Browsers & Communication ---
   brave

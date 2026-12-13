@@ -9,6 +9,10 @@
 {
   services.xserver.enable = true;
 
+  # i3: tiled X11 window manager enabled alongside Hyprland. Hyprland (Wayland)
+  # remains the default login session; i3 is available in SDDM's session menu.
+  services.xserver.windowManager.i3.enable = true;
+
   # Stock portal from binary cache; mask override to avoid forcing a local build.
   # Fix security wrapper for Hyprland: the wrapper script created by nix wraps
   # bin/Hyprland (a shell script), but the security wrapper requires an ELF.
