@@ -150,7 +150,6 @@ in
                       -- hl.exec_cmd("copyq")
                       hl.exec_cmd("wl-paste --watch cliphist store")
                       hl.exec_cmd("syncthingtray")
-                      hl.exec_cmd("keepassxc")
 
                       -- Wallpaper is disabled (hyprwinwrap widgets provide the backdrop)
                       -- hl.exec_cmd("swaybg -m fill -i ~/Wallpaper/Image34.jpg")
