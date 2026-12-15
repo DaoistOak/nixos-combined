@@ -20,7 +20,11 @@
   security.wrappers.Hyprland = {
     owner = "root";
     group = "root";
-    source = lib.mkForce "${inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland.override { stdenv = pkgs.stdenv; }}/bin/.Hyprland-wrapped";
+    source = lib.mkForce "${
+      inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland.override {
+        stdenv = pkgs.stdenv;
+      }
+    }/bin/.Hyprland-wrapped";
   };
 
   services.desktopManager.plasma6.enable = true;

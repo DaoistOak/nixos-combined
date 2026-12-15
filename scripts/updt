@@ -217,6 +217,83 @@ listgen() {
     fi
 }
 
+# --- Pinned packages ------------------------------------------------------------
+# Packages listed in $PINS_FILE are kept at their pinned derivations via the
+# `overlays.pinned` overlay. They are excluded from flake updates by default.
+PINS_FILE="pkgs/pinned-packages.nix"
+
+# List currently pinned packages from $PINS_FILE.
+pins_list() {
+    if [[ ! -f "$PINS_FILE" ]]; then
+        warn "No $PINS_FILE found"
+        return 1
+    fi
+    local content
+    content="$(grep -E '^[[:space:]]*[a-zA-Z0-9_-]+[[:space:]]*=' "$PINS_FILE" || true)"
+    if [[ -z "$content" ]]; then
+        info "No pinned packages"
+        return 0
+    fi
+    info "Pinned packages:"
+    echo "$content" | sed 's/^[[:space:]]*//; s/[[:space:]]*=.*//; s/^/  - /'
+    return 0
+}
+
+# Add a package to the pins file: "pkg = prev.pkg;"
+pins_add() {
+    local pkg="$1"
+    [[ -z "$pkg" ]] && { err "Usage: updt pins add <package>"; return 1; }
+    if [[ ! -f "$PINS_FILE" ]]; then
+        err "Missing $PINS_FILE"
+        return 1
+    fi
+    if grep -qE "^[[:space:]]*${pkg}[[:space:]]*=" "$PINS_FILE"; then
+        warn "$pkg is already pinned"
+        return 0
+    fi
+    # Insert before the closing brace
+    sed -i "/^}/i\  ${pkg} = prev.${pkg};" "$PINS_FILE"
+    ok "Pinned: $pkg"
+}
+
+# Remove a package from the pins file.
+pins_remove() {
+    local pkg="$1"
+    [[ -z "$pkg" ]] && { err "Usage: updt pins remove <package>"; return 1; }
+    if [[ ! -f "$PINS_FILE" ]]; then
+        err "Missing $PINS_FILE"
+        return 1
+    fi
+    if ! grep -qE "^[[:space:]]*${pkg}[[:space:]]*=" "$PINS_FILE"; then
+        warn "$pkg is not pinned"
+        return 0
+    fi
+    sed -i "/^[[:space:]]*${pkg}[[:space:]]*=/d" "$PINS_FILE"
+    ok "Unpinned: $pkg"
+}
+
+# Refresh all pins to their current prev derivations.
+pins_update() {
+    if [[ ! -f "$PINS_FILE" ]]; then
+        err "Missing $PINS_FILE"
+        return 1
+    fi
+    info "Refreshing pinned package derivations..."
+    # Re-write the file with only comments and current pinned entries
+    local tmp
+    tmp="$(mktemp)"
+    grep -E '^[[:space:]]*#|^$|^}' "$PINS_FILE" > "$tmp"
+    # Extract current pinned package names
+    local pkgs
+    pkgs="$(grep -Eo '^[[:space:]]*[a-zA-Z0-9_-]+(?=[[:space:]]*=)' "$PINS_FILE" | tr -d '[:space:]')"
+    local pkg
+    for pkg in $pkgs; do
+        echo "  ${pkg} = prev.${pkg};" >> "$tmp"
+    done
+    mv "$tmp" "$PINS_FILE"
+    ok "Pins refreshed"
+}
+
 # --- Chromium extensions -------------------------------------------------------
 # Extensions live as unpacked directories loaded via --load-extension (see
 # pkgs/chromium-extensions). Chromium cannot update unpacked extensions itself,
@@ -431,13 +508,14 @@ run_workflow() {
 # --- Menu -----------------------------------------------------------------------
 execute_option() {
     case "$1" in
-        1) run_workflow "Update All"           true  auth_pkexec update_flake stage_all build_system switch_system build_home switch_home ;;
-        2) run_workflow "Update Flake Only"    true  update_flake ;;
-        3) run_workflow "Update System Only"   true  auth_pkexec stage_all build_system switch_system ;;
-        4) run_workflow "Update Home Only"     true  stage_all build_home switch_home ;;
-        5) run_workflow "Update Flatpak"       false update_flatpak ;;
-        6) run_workflow "Git Push"             false push_only ;;
+        1) run_workflow "Update All Without Pins"   true  auth_pkexec update_flake stage_all build_system switch_system build_home switch_home ;;
+        2) run_workflow "Update Flake Only"         true  update_flake ;;
+        3) run_workflow "Update System Only"        true  auth_pkexec stage_all build_system switch_system ;;
+        4) run_workflow "Update Home Only"          true  stage_all build_home switch_home ;;
+        5) run_workflow "Update Flatpak"            false update_flatpak ;;
+        6) run_workflow "Git Push"                  false push_only ;;
         7) exit 0 ;;
+        8) run_workflow "Update All Including Pins" true  auth_pkexec pins_update update_flake stage_all build_system switch_system build_home switch_home ;;
         *) err "Invalid option: $1" ; return 1 ;;
     esac
 }
@@ -456,6 +534,7 @@ usage_sub() {
     echo "  cb / boot          rebuild the boot menu"
     echo "  listgen            list NixOS generations"
     echo "  ext                check Chromium extension updates (--apply bumps + rebuilds)"
+    echo "  pins               manage pinned packages: list | add <pkg> | remove <pkg> | update"
     echo "  help               show this help"
 }
 
@@ -474,6 +553,15 @@ subcommand() {
             case "${2:-}" in
                 --apply | apply) run_workflow "Extension Update"     false auth_pkexec ext_apply stage_all build_system switch_system ;;
                 *)             run_workflow "Extension Update Check" false ext_check ;;
+            esac
+            ;;
+        pins)
+            case "${2:-}" in
+                list)   run_workflow "Pinned Packages" false pins_list ;;
+                add)    pins_add "${3:-}" ;;
+                remove) pins_remove "${3:-}" ;;
+                update) run_workflow "Refresh Pins"       false pins_update ;;
+                *)      err "Usage: updt pins {list|add|remove|update} [package]"; return 1 ;;
             esac
             ;;
         help | -h | --help) usage_sub ;;
@@ -527,18 +615,19 @@ main() {
     echo -e "${BLUE}========================${NC}"
     echo
     echo -e "${BOLD}Options${NC} (comma-separated or ranges, e.g. 3,4 or 2-4):"
-    echo -e "  1. ${GREEN}Update All${NC}        — flake + system + home-manager (commit + push)"
-    echo -e "  2. ${YELLOW}Update Flake Only${NC} — flake inputs only (commit + push)"
-    echo -e "  3. ${RED}Update System Only${NC} — NixOS build + switch (commit + push)"
-    echo -e "  4. ${BLUE}Update Home Only${NC}  — home-manager build + switch (commit + push)"
-    echo -e "  5. ${YELLOW}Update Flatpak${NC}    — flatpak applications"
-    echo -e "  6. ${GREEN}Git Push${NC}         — push committed changes"
+    echo -e "  1. ${GREEN}Update All Without Pins${NC} — flake + system + home (skip pinned packages) (commit + push)"
+    echo -e "  2. ${YELLOW}Update Flake Only${NC}         — flake inputs only (commit + push)"
+    echo -e "  3. ${RED}Update System Only${NC}        — NixOS build + switch (commit + push)"
+    echo -e "  4. ${BLUE}Update Home Only${NC}          — home-manager build + switch (commit + push)"
+    echo -e "  5. ${YELLOW}Update Flatpak${NC}            — flatpak applications"
+    echo -e "  6. ${GREEN}Git Push${NC}                  — push committed changes"
+    echo -e "  8. ${RED}Update All Including Pins${NC} — bumps pins first, then flake + system + home (commit + push)"
     echo -e "  7. ${RED}Exit${NC}"
     echo
     echo -e "${BOLD}Subcommands${NC}: updt gc | cb | listgen | push | ext | all | help"
     echo
 
-    read -rp "Enter choice(s) (1-7): " input
+    read -rp "Enter choice(s) (1-8): " input
 
     local -a choices=()
     mapfile -t choices < <(parse_choices "$input")
@@ -548,12 +637,18 @@ main() {
     fi
 
     # Deduplicate while preserving order
-    local -A seen=()
     local -a todo=()
     local c
     for c in "${choices[@]}"; do
-        [[ -n "${seen[$c]:-}" ]] && continue
-        seen[$c]=1
+        local found=0
+        local t
+        for t in "${todo[@]}"; do
+            if [[ "$t" == "$c" ]]; then
+                found=1
+                break
+            fi
+        done
+        [[ "$found" -eq 1 ]] && continue
         todo+=("$c")
     done
 

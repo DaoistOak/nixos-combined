@@ -259,6 +259,11 @@ PYEOF
 
       # hyprland-guiutils disabled (see above)
   };
+  # Pinned packages overlay — keeps listed packages at their prev (pre-update)
+  # derivations so they don't recompile when nixpkgs bumps.
+  # Managed via `updt pins list | add | remove | update`.
+  pinned = final: prev: import ../pkgs/pinned-packages.nix { inherit prev final; };
+
   # NUR (Nix User Repository) overlay
   nur = inputs.nur.overlays.default;
 }

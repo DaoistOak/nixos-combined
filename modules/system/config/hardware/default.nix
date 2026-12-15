@@ -37,8 +37,8 @@ in
     "kvm.allow_unsafe_mmio_access=0"
     "zswap.enabled=0"
     "amdgpu.sg_display=0"
-    # hibernation resume commented out
-    # "resume=UUID=c90cb3d2-feba-424e-a25b-146d24f9bd0d"
+    # hibernation resume target = the disk swap partition (lower priority)
+    "resume=UUID=c90cb3d2-feba-424e-a25b-146d24f9bd0d"
   ];
 
   # Plymouth boot splash -> see ./plymouth.nix
