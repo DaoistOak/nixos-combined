@@ -1419,11 +1419,11 @@
         "nixpkgs": "nixpkgs_11"
       },
       "locked": {
-        "lastModified": 1797329347,
-        "narHash": "sha256-2Rfg5MnVHCQxhj6FaC38n/rPTSKj1FwvOZ/JZFxTJ3w=",
+        "lastModified": 1797330506,
+        "narHash": "sha256-CvTh0442jaRC/nugL1OzJQ3uWEBvl6snHZfL/tpREis=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "df2c23dd05b564ca3d697781b14ad0868c265c6d",
+        "rev": "45318777f12b9d3ea2c7534fec659880a4b9e9db",
         "type": "github"
       },
       "original": {

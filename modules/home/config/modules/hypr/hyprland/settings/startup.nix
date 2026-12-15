@@ -125,6 +125,11 @@ in
         "hyprland.start"
         (lib.generators.mkLuaInline ''
                     function()
+          -- Export Wayland/session env vars to systemd user services so
+          -- gnome-keyring (Secret Service) and other dbus-activated services
+          -- see WAYLAND_DISPLAY / XDG_CURRENT_DESKTOP.
+                      hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+
           -- Launch the shell / bar
                       hl.exec_cmd("noctalia")
                       -- Follow Hyprland submaps: show the Keymap overlay bar when a

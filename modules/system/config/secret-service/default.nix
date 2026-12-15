@@ -1,20 +1,20 @@
 { config, pkgs, lib, ... }:
 
 {
-  # KeePassXC as the Secret Service provider (org.freedesktop.secrets).
-  # Runs as a systemd user service so the secret service daemon is available
-  # for the entire graphical session, independent of the Hyprland startup hook.
-  # KeePassXC registers org.freedesktop.secrets on the session D-Bus when
-  # running, so libsecret clients (browsers, git-credential, …) find it
-  # automatically once an unlocked database is open.
-  systemd.user.services.keepassxc = {
-    description = "KeePassXC secret service daemon";
-    wantedBy = [ "graphical-session.target" ];
-    serviceConfig = {
-      Type = "simple";
-      ExecStart = "${pkgs.keepassxc}/bin/keepassxc";
-      Restart = "on-failure";
-      RestartSec = 5;
-    };
-  };
+  # GNOME Keyring as the Secret Service provider (org.freedesktop.secrets).
+  # Provides libsecret-compatible secret storage for Noctalia Calendar,
+  # browsers, git-credential, and other clients. Auto-unlocks the 'login'
+  # keyring at SDDM login via PAM when the keyring password matches the
+  # user password.
+  #
+  # NOTE: Only one Secret Service provider can own org.freedesktop.secrets
+  # per D-Bus session. KeePassXC is still installed (system-packages) but is
+  # NOT registered as a secret service daemon — use GNOME Keyring instead.
+  services.gnome.gnome-keyring.enable = true;
+
+  # Unlock the 'login' keyring automatically at SDDM login (pam_gnome_keyring
+  # receives the password from the SDDM auth stack). Only works if the
+  # keyring password matches the NixOS user password and you aren't using
+  # passwordless auto-login.
+  security.pam.services.sddm.enableGnomeKeyring = true;
 }
