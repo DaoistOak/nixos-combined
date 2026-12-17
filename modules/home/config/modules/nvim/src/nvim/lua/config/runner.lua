@@ -431,6 +431,29 @@ function M.file(opts)
     return
   end
 
+  -- Prolog: interpreted (consult + REPL). Detected by filetype because .pl is
+  -- Perl's extension in cook's runners table. <leader>rc has nothing to do
+  -- for it.
+  if vim.bo.filetype == "prolog" then
+    if opts.only then
+      return warn("prolog is interpreted, there is nothing to compile")
+    end
+    local file = vim.api.nvim_buf_get_name(0)
+    if file == "" then
+      return warn("no file name for this buffer")
+    end
+    local cmd = ("swipl %s"):format(q(file))
+    if opts.nix then
+      local wrapped = in_nix(M.root(), cmd)
+      if not wrapped then
+        return warn(("no flake.nix or shell.nix in %s"):format(M.root()))
+      end
+      cmd = wrapped
+    end
+    dispatch(cmd)
+    return
+  end
+
   local recipe = compiled[ext]
 
   local cmd

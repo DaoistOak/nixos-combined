@@ -87,6 +87,7 @@ in
       http
       hyprlang
       java
+      prolog
       # LazyVim core does not ensure it, and runtime :TSInstall is disabled
       # under Nix, so .cpp files would have no parser at all
       cpp
@@ -133,6 +134,7 @@ in
       sqls
       statix
       stylua
+      swi-prolog
       taplo
       typescript-language-server
       # provides cssls, jsonls and html on top of vim's built-in syntax
@@ -150,6 +152,7 @@ in
   xdg.configFile."nvim/lua/config/terminals.lua".source = ./src/nvim/lua/config/terminals.lua;
   xdg.configFile."nvim/lua/config/runner.lua".source = ./src/nvim/lua/config/runner.lua;
   xdg.configFile."nvim/lua/config/lazy.lua".source = ./src/nvim/lua/config/lazy.lua;
+  xdg.configFile."nvim/lua/config/autocmds.lua".source = ./src/nvim/lua/config/autocmds.lua;
 
   home.activation.nvimPruneStaleConfig =
     lib.hm.dag.entryAfter
