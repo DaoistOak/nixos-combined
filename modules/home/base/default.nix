@@ -76,6 +76,7 @@ in
 
     [Environment]
     GTK_THEME=adw-gtk3
+    TZ=Asia/Kathmandu
   '';
   xdg.dataFile."flatpak/overrides/global".force = true;
   # No mimeapps.list in the XDG lookup path declares a default for http, and

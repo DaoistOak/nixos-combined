@@ -37,7 +37,11 @@
     enablePkexecWrapper = true;
   };
 
-  services.blueman.enable = false;
+  # blueman provides the graphical Bluetooth file-transfer UI (send/browse
+  # devices, incoming-file dialog). Needed for offline Bluetooth file exchange
+  # with the phone (OBEX over Bluetooth — no Wi-Fi/LAN). Receives via obexd
+  # (see home config module bluetooth-obex).
+  services.blueman.enable = true;
 
   systemd.user.services.plasma-xdg-desktop-portal-kde = {
     description = "Portal service (KDE implementation)";
