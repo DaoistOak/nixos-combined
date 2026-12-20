@@ -11,6 +11,7 @@ logs/
 db/
 .agents/
 1
+skills-lock.json
 
 # Secrets — never commit API keys/tokens.
 # Top-level secrets/ holds private files (e.g. secrets/zsh.secrets); each name
