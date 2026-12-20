@@ -6,6 +6,7 @@ problems/
 modules/_git-clones/
 .crush/
 pkgs/logs/
+logs/
 *.log
 
 # Secrets — never commit API keys/tokens.
