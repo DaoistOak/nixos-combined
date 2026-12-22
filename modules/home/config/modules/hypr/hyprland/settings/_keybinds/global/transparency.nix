@@ -19,7 +19,19 @@
       match = {
         class = "^(AI-(gemini|chatgpt|perplexity|grok|claude)|opencode|hermes)$",
       },
-      workspace = "scratchpad",
+      workspace = "special:scratchpad",
+    })
+
+    -- Chromium main browser — open in the scratchpad (special) workspace,
+    -- the same one SUPER+W, S toggles (special:scratchpad). Chromium's
+    -- actual class is chromium-browser; app windows use --class= overrides
+    -- (AI-gemini, opencode, hermes, ...) so they don't match here and are
+    -- left alone (they match the AI agent rule above).
+    hl.window_rule({
+      match = {
+        class = "^(chromium-browser|chromium|Chromium)$",
+      },
+      workspace = "special:scratchpad",
     })
 
     -- All windows in the special (scratchpad) workspace never go fullscreen,
@@ -27,7 +39,7 @@
     hl.window_rule({
       match = {
         class = "^(AI-(gemini|chatgpt|perplexity|grok|claude)|opencode|hermes)$",
-        workspace = "^(scratchpad)$",
+        workspace = "^(special:scratchpad)$",
       },
       fullscreen = false,
     })

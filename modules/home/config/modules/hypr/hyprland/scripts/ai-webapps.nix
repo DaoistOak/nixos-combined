@@ -79,11 +79,11 @@ in
       # with the exact command string avoids that; only the opencode server is
       # touched.
       if command -v pkill >/dev/null 2>&1; then
-        pkill -f 'opencode web --port 4096' 2>/dev/null || true
+        pkill -f 'opencode serve --port 4096' 2>/dev/null || true
       fi
       sleep 0.5
 
-      nohup opencode web --port 4096 >/dev/null 2>&1 &
+      nohup opencode serve --port 4096 >/dev/null 2>&1 &
       OPCODE_PID=$!
 
       # Wait for the server to be ready.

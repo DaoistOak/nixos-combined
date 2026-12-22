@@ -87,7 +87,6 @@ in
       http
       hyprlang
       java
-      prolog
       # LazyVim core does not ensure it, and runtime :TSInstall is disabled
       # under Nix, so .cpp files would have no parser at all
       cpp

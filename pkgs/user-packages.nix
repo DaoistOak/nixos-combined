@@ -2,6 +2,7 @@
 
 with pkgs;
 [
+  android-tools
   atuin
   avizo
   awww
@@ -36,4 +37,8 @@ with pkgs;
   socat
   hyprland-guiutils
   rPackages.metropolis
+
+  # VHDL simulation + waveform viewing (ENEX 302 Embedded Systems)
+  ghdl
+  gtkwave
 ]
