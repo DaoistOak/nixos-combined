@@ -1,14 +1,17 @@
-{ lib, ... }:
+{ ... }:
 
 {
   # Increase Ollama's default context window from 4K to 32K so that
   # qwen3.5:4b can handle long conversations without hitting the
   # "prompt is longer than the context length" error.
   #
-  # Using a systemd drop-in because systemd.services.ollama.serviceConfig
-  # is managed by the ollama NixOS module and doesn't merge cleanly.
-  environment.etc."systemd/system/ollama.service.d/override.conf".text = ''
-[Service]
-Environment="OLLAMA_CONTEXT_LENGTH=32768"
-'';
+  # Using extraConfig instead of environment.etc because the latter tries to
+  # create a subdirectory under /etc/systemd/system/ during sandboxed nix
+  # build, which fails with "Permission denied". Systemd accepts multiple
+  # Environment= lines, so this appends alongside the ollama module's own.
+  systemd.services.ollama.serviceConfig = {
+    extraConfig = ''
+      Environment="OLLAMA_CONTEXT_LENGTH=32768"
+    '';
+  };
 }
