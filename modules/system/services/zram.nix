@@ -2,10 +2,9 @@
 {
   zramSwap = {
     enable = true;
-    # Keep zram small: compressed swap lives in RAM, so everything swapped to
-    # zram is folded into the hibernation image. With a 30G disk swap
-    # partition available, a 1.3G zram still absorbs bursty swap pressure
-    # without inflating the image from under-pressure sleep cycles.
+    # zram is the primary runtime swap for desktop responsiveness.
+    # Disk swap is NOT used at runtime — it is only activated by hibernatePre
+    # immediately before hibernation and deactivated by hibernatePost after resume.
     memoryPercent = 10;
     algorithm = "zstd";
     priority = 100;

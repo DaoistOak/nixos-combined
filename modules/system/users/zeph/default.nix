@@ -9,6 +9,9 @@
   users.users.zeph = {
     shell = pkgs.zsh;
     isNormalUser = true;
+    # Keep the Hermes gateway (a user systemd service) running after logout
+    # and start it at boot. Home Manager cannot enable linger itself.
+    linger = true;
     description = "SD";
     extraGroups = [
       "networkmanager"

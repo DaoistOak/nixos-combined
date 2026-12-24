@@ -178,6 +178,10 @@ in
                       -- Rotate the active window's gradient border toward the cursor
                       -- (border-angle daemon for the primary -> secondary border).
                       hl.exec_cmd("${config.xdg.configHome}/hypr/scripts/border-rotate.sh on")
+
+                      -- Hermes webapp: exec once at Hyprland start (launches the gateway
+                      -- Webapp window via launch-ai-hermes.sh; focuses it if already open).
+                      hl.exec_cmd("${config.xdg.configHome}/hypr/scripts/launch-ai-hermes.sh")
                     end
         '')
       ];

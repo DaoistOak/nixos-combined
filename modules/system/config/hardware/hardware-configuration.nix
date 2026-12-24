@@ -114,9 +114,10 @@
     ];
   };
 
-  swapDevices = [
-    { device = "/dev/disk/by-uuid/c90cb3d2-feba-424e-a25b-146d24f9bd0d"; priority = 10; }
-  ];
+  # Disk swap is NOT auto-activated at runtime — it is only used as the
+  # hibernation image target (resume=UUID=...). zram is the sole runtime swap.
+  # Activated/deactivated manually by hibernatePre/hibernatePost in power.nix.
+  swapDevices = [ ];
 
   # nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;

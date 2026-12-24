@@ -16,13 +16,16 @@ let
       "mauve";
 in
 {
+  # The hermes-agent flake ships a Home Manager module that installs the CLI
+  # and runs the gateway/backend as user services. It lives outside the
+  # auto-discovered tree, so it is imported here like the other flake inputs.
+  imports = [
+    inputs.hermes-agent.homeManagerModules.default
+  ];
+
   # Every .nix under modules/home is auto-discovered by import-tree (wired in
   # modules/system/hosts/_Lingnao.nix), so app modules must NOT be listed here.
   # Only modules that live outside that tree are listed: flake inputs.
-  imports = [
-    inputs.noctalia.homeModules.default
-  ];
-
   home.username = config.var.username;
   home.homeDirectory = "/home/${config.var.username}";
   gtk.enable = true;
@@ -57,7 +60,6 @@ in
   xdg.configFile."gtk-3.0/gtk.css".force = true;
   xdg.configFile."hypr/hyprlock.conf".force = true;
   xdg.configFile."gtk-4.0/gtk.css".force = true;
-  xdg.configFile."mimeapps.list".force = true;
 
   # Some cursor packages (e.g. Catppuccin) ship a lower-cased icon directory;
   # override Home Manager's `share/icons/<name>` source accordingly.
@@ -79,45 +81,7 @@ in
     TZ=Asia/Kathmandu
   '';
   xdg.dataFile."flatpak/overrides/global".force = true;
-  # No mimeapps.list in the XDG lookup path declares a default for http, and
-  # six browsers all register x-scheme-handler/http (brave, chromium, brave's
-  # app-id variant, firefox, qutebrowser, zen). With nothing declared, the
-  # default falls through to the MIME cache built from the desktop files, which
-  # handed it to brave-browser.desktop at random -- so links opened in Brave
-  # while xdg-settings and BROWSER both said firefox. Declaring it here makes
-  # the choice explicit and stops it drifting again after a rebuild.
-  # Keep this in sync with `BROWSER` below: xdg-settings honours $BROWSER ahead
-  # of this list, so a stale BROWSER silently wins and the declared default
-  # stops being what anything actually reports.
-  xdg.mimeApps = {
-    enable = true;
-    defaultApplications = {
-      "inode/directory" = "org.kde.dolphin.desktop";
-      "application/pdf" = "org.kde.okular.desktop";
-      "x-scheme-handler/http" = "zen.desktop";
-      "x-scheme-handler/https" = "zen.desktop";
-      "text/html" = "zen.desktop";
-    };
-  };
-
-  programs.noctalia = {
-    enable = true;
-    # Default noctalia package (stale shadow-offset-blur patch backed up to
-    # .bak); patch no longer applied.
-    package = (inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default);
-    settings.theme = lib.mkForce {
-      source = "custom";
-      custom_palette = "themeswapper";
-      mode = if themeSel.r.polarity == "light" then "light" else "dark";
-    };
-    # ~/.config/noctalia/ (Noctalia merges every *.toml in that dir, so the
-    # dump was silently overriding the managed config). Declared here instead.
-    settings.audio.enable_sounds = false;
-  };
-
   home.sessionVariables = {
-    BROWSER = "zen";
-    TERMINAL = "ghostty";
     # Plasma/KDE QML apps (krunner, systemsettings, the wallpaper KCM, …)
     # resolve their QtQuick Controls style through the platform theme. Forcing
     # qt6ct here made them read qt6ct's kvantum widget style and fail with
@@ -156,5 +120,21 @@ in
     text = ''
       hsts-file = ${config.home.homeDirectory}/.local/share/wget-hsts
     '';
+  };
+
+  # Hermes: use the flake input's Home Manager module instead of dropping the
+  # package into user-packages.nix. That installs the CLI and manages the
+  # gateway as a user service, so it survives logout/reboot and keeps
+  # config/state under Nix management. hermesHome is the real state directory
+  # (~/.hermes is a symlink to it); the module writes config.yaml/.env there
+  # and marks it managed.
+  programs.hermes-agent = {
+    enable = true;
+  };
+
+  services.hermes-agent = {
+    enable = true;
+    gateway.enable = true;
+    hermesHome = "${config.home.homeDirectory}/.local/share/hermes";
   };
 }

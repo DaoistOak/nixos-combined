@@ -91,12 +91,12 @@
     upower.enable = true;
 
     # GC paths are dropped).
+    # preload-ng disabled: it crashes with SIGSEGV hourly (as root, PID 1
+    # cgroup) and has done so for months — it never actually preloads anything
+    # while in this state. Re-enable once upstream fixes the predict_ppm
+    # NULL-deref in preload_prophet_predict.
     preload-ng = {
-      enable = true;
-      settings = {
-        mapPrefix = "/nix/store/;/run/current-system/;!/";
-        exePrefix = "/nix/store/;/run/current-system/;!/";
-      };
+      enable = false;
     };
 
     resolved.enable = true;

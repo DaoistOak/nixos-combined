@@ -10,8 +10,8 @@ with pkgs;
   cliphist
   copilot-language-server
   flameshot
+  gh
   gpu-screen-recorder
-  inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default
   hypridle
   # hyprlandGuiutils  # disabled: hyprtoolkit build fails (needs hyprutils >=0.14.2, pinned is 0.14.0)
   # hyprlandGuiutils

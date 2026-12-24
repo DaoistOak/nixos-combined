@@ -18,7 +18,6 @@
       hl.bind("C", hl.dsp.exec_cmd("noctalia msg panel-toggle yuuto/calculator:panel"), { description = "Calculator panel (mode S)" })
       hl.bind("G", hl.dsp.exec_cmd(scripts .. "/gamemode-toggle.sh"), { description = "Toggle GameMode (drives performance-mode hooks)", ignore_mods = true })
       hl.bind("SHIFT + V", hl.dsp.exec_cmd(scripts .. "/session-restore.sh"), { description = "Restore session (mode S)" })
-      hl.bind("D", hl.dsp.submap("shell-widgets"), { description = "Widget toggles submenu" })
       hl.bind("escape", hl.dsp.submap("reset"), { description = "Exit shell mode" })
     end)
   '';

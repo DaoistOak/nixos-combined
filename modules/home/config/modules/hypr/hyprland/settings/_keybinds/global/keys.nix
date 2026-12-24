@@ -12,6 +12,6 @@
     hl.bind(mod .. " + D", hl.dsp.exec_cmd("noctalia msg panel-toggle control-center"), { description = "Control center" })
     hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd("noctalia msg panel-toggle control-center weather"), { description = "Weather panel" })
     hl.bind(mod .. " + o", hl.dsp.exec_cmd("opencode"), { description = "OpenCode (GUI)" })
-    hl.bind(mod .. " + h", hl.dsp.exec_cmd("hermes dashboard --no-open && chromium --app=http://127.0.0.1:9119 --class=hermes"), { description = "Hermes Dashboard (Chromium)" })
+    hl.bind(mod .. " + h", hl.dsp.exec_cmd("${config.xdg.configHome}/hypr/scripts/launch-ai-hermes.sh"), { description = "Hermes Webapp (Chromium)" })
   '';
 }

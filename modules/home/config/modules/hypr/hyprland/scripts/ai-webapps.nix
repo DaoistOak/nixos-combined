@@ -118,13 +118,13 @@ in
     executable = true;
     text = ''
       #!/usr/bin/env bash
-      # Launch (or focus) the Hermes web UI in a standalone Chromium app window.
-      # Usage: launch-ai-hermes.sh
+      # Launch (or focus) the Hermes webapp in a standalone Chromium app window.
+      # Uses the gateway Webapp (`hermes webapp` on 127.0.0.1:9120) with a
+      # one-use launch link; the old `hermes dashboard` on 9119 is deprecated.
       # If a hermes window is already open, focus it instead of spawning a new one.
       set -euo pipefail
 
       class="hermes"
-      url="http://127.0.0.1:9119"
 
       # Focus an already-open hermes window, else start one.
       if hyprctl clients -j 2>/dev/null | jq -e --arg c "$class" 'any(.[]; .class == $c)' >/dev/null 2>&1; then
@@ -132,34 +132,30 @@ in
         exit 0
       fi
 
-      # Start the Hermes dashboard server (no browser auto-open).
-      hermes dashboard --no-open >/dev/null 2>&1 &
-      HERMES_PID=$!
+      # Get a one-use link to the gateway Webapp (valid ~60s). `hermes webapp`
+      # starts/enables the gateway if it isn't already serving.
+      link="$(hermes webapp --no-open 2>&1 | grep -o 'http://127.0.0.1:9120/webapp/launch#.*' | tail -1)"
+      if [ -z "$link" ]; then
+        echo "failed to get Hermes webapp link" >&2
+        exit 1
+      fi
 
-      # Wait for the server to be ready.
-      for i in $(seq 1 40); do
-        if curl -s http://127.0.0.1:9119 >/dev/null 2>&1; then
+      # Brief wait for the gateway, then open the link.
+      for _ in $(seq 1 40); do
+        if curl -s -o /dev/null http://127.0.0.1:9120/ 2>/dev/null; then
           break
         fi
         sleep 0.25
       done
 
-      # Verify the server is up.
-      if ! curl -s http://127.0.0.1:9119 >/dev/null 2>&1; then
-        echo "hermes dashboard failed to start on port 9119" >&2
-        kill "$HERMES_PID" 2>/dev/null || true
-        exit 1
-      fi
-
       nohup chromium \
-        --app="$url" \
+        --app="$link" \
         --class="$class" \
         --no-first-run \
         --password-store=basic \
         --disable-features=CalculateNativeWinOcclusion \
         --disable-gpu-vsync >/dev/null 2>&1 &
 
-      # Leave the hermes server running so the window stays connected.
       disown
     '';
   };
@@ -225,7 +221,7 @@ in
     };
     hermes = {
       name = "Hermes";
-      exec = "${launchScript} hermes";
+      exec = "${config.xdg.configHome}/hypr/scripts/launch-ai-hermes.sh";
       terminal = false;
       categories = [ "Network" ];
       comment = "Hermes web UI (AI agent dashboard)";
