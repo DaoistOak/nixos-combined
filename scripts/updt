@@ -104,10 +104,26 @@ auth_pkexec() {
 # --- Individual steps (each returns 0/1) -----------------------------------------
 update_flake() {
     info "Updating flake inputs..."
-    if nix flake update; then
+    # Ensure GITHUB_TOKEN is available for nix flake update (github fetches).
+    # Unauthenticated GitHub API is capped at 60/h; a token raises it to 5000/h.
+    if [[ -z "${GITHUB_TOKEN:-}" && -r "$GITHUB_TOKEN_FILE" ]]; then
+        export GITHUB_TOKEN="$(<"$GITHUB_TOKEN_FILE")"
+    fi
+    local output rc
+    output="$(nix flake update 2>&1)" || rc=$?
+    if [[ -z "${rc:-}" ]]; then
         ok "Flake inputs updated"
         return 0
     fi
+    # GitHub API rate limit is transient — nix falls back to cached lock file
+    # versions. Don't fail the whole updt run for this; warn and continue.
+    if echo "$output" | grep -qi "rate limit"; then
+        warn "Flake update hit GitHub API rate limit — using cached lock file versions"
+        warn "Inputs pinned to branches (nixos-unstable, master, etc.) could not be refreshed"
+        warn "Export GITHUB_TOKEN or wait for the rate limit reset to update them"
+        return 0
+    fi
+    echo "$output" >&2
     err "Flake update failed"
     return 1
 }
